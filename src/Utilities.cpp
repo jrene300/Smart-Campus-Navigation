@@ -1,5 +1,5 @@
-#include "Utilities.h"
-#include <iostream>
+#include "Utilities.h"    //Utilities.cpp: Implements the string and input helpers declared in utilities.h
+#include <iostream>       //Author: Ronnie Tienda
 
 using namespace std;
 
