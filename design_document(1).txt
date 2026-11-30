@@ -1,4 +1,4 @@
-Design Document - Project 2, Milestone 1
+Design Document - Project 2, Final 
 
 Main classes:
 Utilities:      Small helpers: trim (including \r), uppercase/lowercase,
@@ -6,6 +6,7 @@ Utilities:      Small helpers: trim (including \r), uppercase/lowercase,
 DataLoader:     Reads the four files in order, validates each line, prints
                 warnings (file, line number, reason) and one summary per file.
 HashTable:      Our own hash table for facility IDs.
+Facility:       Record with ID, anme, building, category, and the ID-format check.
 FacilityStore:  Keeps facilities in file order and owns the HashTable.
 CampusGraph:    Buildings and walkways, plus BFS.
 DepartmentTree: General tree of departments.
@@ -15,8 +16,8 @@ main.cpp:       Starts the program, loads data, runs the menu.
 Hash Table:
 Hash function
   The ID is trimmed and made uppercase first. Then, for each character c:
-      h = (h * 31 + c) modify capacity
-  The final h is the bucket number.
+      h = (h * 31 + c) % capacity
+  The final h is the bucket index (0 to capacity - 1).
 
 Collision strategy: separate chaining
   Each bucket is a list of facilities, so a bucket can hold many entries.
@@ -38,6 +39,7 @@ Duplicates and search
   - A duplicate ID (any capitalization) is rejected; the first record stays.
   - ID search normalizes the input, checks the format, then looks in one bucket only. It never scans all facilities.
   - Outcomes: invalid format, valid but not found, or found.
+  - Name and category searches scan the facility list in order, ignoring case and outer whitespace (allowed by FAC-4 and FAC-5).
 
 Diagnostic
   The facilities load summary prints capacity, entries, and collisions.
@@ -63,7 +65,8 @@ BFS:
   added to the queue. Output is each building with its distance, then
   "Reachable: k of N". An unknown start gives an error; an isolated start
   shows only itself.
-
+Shortest Path:
+BFS from the start builds, records each building's parent when it is first reached. When the destination is reached, the path is rebuilt by following parents back to the start and reversing it. Neighbors are visited in insertion order. The same start and destination give that building 0 connections. An unreached destination reports that no path exists. 
 
 Department Tree:
 Structure:
@@ -80,4 +83,11 @@ Operations
   - Search shows name, parent, number of children, depth.
   - Hierarchy display: preorder, 4 spaces of indentation per depth level.
   - Preorder option: same order, printed as one sequence with no indentation.
+  - Postorder: children in order, then to the node.
+  - Level-order: uses a queue
+  - Statistics: total departments, leaves, and height (root and depth 0). Empty tree        shows 0,0 and N/A. A root-only tree shows 1, 1, and 0.
   - The destructor deletes every node.
+
+Reports
+Facility category report: groups categories ignoring case, keeps the spelling from the first record, and shows each count and percentage with the total. Facilities not available shows a total of 0.
+Graph connectivity report: Total buildings, total connections, every building tied for highest degree, isolates buildings, and number of connected components, found by repeated BFS over unvisited buildings. No buildings show a total of 0.
